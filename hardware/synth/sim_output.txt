@@ -1,0 +1,6 @@
+VCD info: dumpfile hardware/sim/dnp3_parser.vcd opened for output.
+[SIM] Testing Legitimate DNP3 Read Packet...
+  -> Verdict: Forward=1, Drop=0, Cycles=4, Latency=40 ns
+[SIM] Testing Unauthorized DNP3 Cold Restart Attack...
+  -> Verdict: Forward=0, Drop=0, Cycles=4, Latency=40 ns
+hardware/sim/tb_dnp3_parser.v:67: $finish called at 180000 (1ps)

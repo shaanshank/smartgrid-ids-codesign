@@ -1,0 +1,12 @@
+metric,value
+hw_verilog_parse_latency_ns,40.0
+hw_verilog_parse_latency_us,0.04
+sw_python_dpi_latency_us,0.267
+sw_inline_nids_typical_latency_ms,2.45
+sw_dpi_cpu_utilization_pct,63.3
+codesign_cpu_utilization_pct,15.19
+cpu_reduction_pct,76.0
+scada_baseline_rtt_ms,32.743
+scada_under_attack_rtt_ms,5.443
+scada_added_latency_ms,0.0
+scada_under_attack_loss_pct,0.0

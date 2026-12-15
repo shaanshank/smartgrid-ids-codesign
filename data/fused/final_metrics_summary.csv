@@ -1,0 +1,7 @@
+Configuration,Model,Accuracy_pct,Precision_pct,Recall_pct,F1_pct,FAR_pct
+Baseline (Physical Only),Decision Tree,82.17,81.18,82.17,80.97,18.24
+Baseline (Physical Only),Random Forest,91.29,91.57,91.29,90.78,10.2
+Baseline (Physical Only),XGBoost,89.92,89.94,89.92,89.29,11.28
+Proposed Co-Design (Fused),Decision Tree,89.56,89.34,89.56,89.43,8.99
+Proposed Co-Design (Fused),Random Forest,91.93,91.88,91.93,91.69,8.44
+Proposed Co-Design (Fused),XGBoost,94.55,94.55,94.55,94.44,5.75
