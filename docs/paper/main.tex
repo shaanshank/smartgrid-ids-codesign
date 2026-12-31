@@ -22,7 +22,7 @@ Advisor: Dr. Chase Wu}
 \maketitle
 
 \begin{abstract}
-Modern smart power grids rely on high-speed IP-based Operational Technology (OT) backbones to transport synchronized synchrophasor measurements and Supervisory Control and Data Acquisition (SCADA) control commands. Existing intrusion detection paradigms suffer from a fundamental operational dichotomy: inline software-based machine learning detectors achieve high accuracy on complex attacks but introduce millisecond-level queuing delays and high CPU overhead, whereas hardware signature filters operate at line rate but fail to detect multi-vector cyber-physical disturbances. This paper presents a decoupled hardware-software co-designed intrusion detection framework tailored for critical power infrastructure. First, we design and synthesize a pipelined Distributed Network Protocol 3 (DNP3) frame parser in Verilog using an open-source EDA toolchain (Icarus Verilog and Yosys), achieving deterministic line-rate header validation and unauthorized command filtering in 4 clock cycles (40 ns at 100 MHz) with only 289 synthesized logic cells---far below the 2.0~$\mu$s timing ceiling. Second, we deploy out-of-band active network telemetry probes inside an emulated Mininet smart grid topology to measure real-time round-trip delay, packet jitter, and packet loss under normal, natural-burst, and volumetric flood conditions. Fusing live transport-layer telemetry with five subsets of the MSU-ORNL Power System Attack Dataset improves classification performance from a physical-only Random Forest baseline of 91.29\% accuracy and 10.20\% False Alarm Rate (FAR) to 94.55\% accuracy, 94.44\% F1-score, and 5.75\% FAR using XGBoost, while reducing host CPU utilization by 76.0\% and introducing only 0.000~ms of latency overhead on primary SCADA control traffic.
+Modern smart power grids rely on high-speed IP-based Operational Technology (OT) backbones to transport synchronized synchrophasor measurements and Supervisory Control and Data Acquisition (SCADA) control commands. Existing intrusion detection paradigms suffer from a fundamental operational dichotomy: inline software-based machine learning detectors achieve high accuracy on complex attacks but introduce millisecond-level queuing delays and high CPU overhead, whereas hardware signature filters operate at line rate but fail to detect multi-vector cyber-physical disturbances. This paper presents a decoupled hardware-software co-designed intrusion detection framework tailored for critical power infrastructure. First, we design and synthesize a pipelined Distributed Network Protocol 3 (DNP3) frame parser in Verilog using an open-source EDA toolchain (Icarus Verilog and Yosys), achieving a cycle-accurate simulated parser latency of 4 clock cycles (40~ns at a simulated 100~MHz clock) for header validation and unauthorized command filtering with only 289 synthesized logic cells---representing standalone RTL parser latency rather than physical board measurement or end-to-end detection time. Second, we deploy out-of-band active network telemetry probes inside an emulated Mininet smart grid topology to measure real-time round-trip delay, packet jitter, and packet loss under normal, natural-burst, and volumetric flood conditions. Fusing live transport-layer telemetry with five subsets of the MSU-ORNL Power System Attack Dataset improves XGBoost classification performance from a physical-only baseline of 89.92\% accuracy, 89.29\% F1-score, and 11.28\% False Alarm Rate (FAR) to 94.55\% accuracy, 94.44\% F1-score, and 5.75\% FAR (+4.63 percentage points in accuracy and a 5.53 percentage point FAR reduction), while reducing host CPU utilization by 76.0\% and introducing 0.000~ms of latency overhead on primary SCADA control traffic.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -36,15 +36,15 @@ Conventional security appliances struggle to protect these networks without viol
 
 To bridge this gap, this work designs, implements, and empirically evaluates a decoupled hardware-software co-design framework with three primary contributions:
 \begin{enumerate}
-    \item \textbf{Line-Rate Hardware Data Plane:} A 4-stage pipelined Verilog DNP3 frame parser simulated and synthesized with open-source EDA tools (Icarus Verilog, GTKWave, Yosys), filtering malformed frames and unauthorized function codes in 40~ns (0.04~$\mu$s).
+    \item \textbf{Simulated Hardware Data Plane:} A 4-stage pipelined Verilog DNP3 frame parser evaluated via cycle-accurate RTL simulation and synthesis with open-source EDA tools (Icarus Verilog, GTKWave, Yosys), achieving a simulated parser latency of 40~ns (0.04~$\mu$s at 100~MHz) for filtering malformed frames and unauthorized function codes.
     \item \textbf{Out-of-Band Active Telemetry Plane:} A Mininet-based smart grid testbed featuring dedicated telemetry probes that continuously measure RTT, one-way delay, jitter, and loss without injecting overhead onto primary SCADA control paths.
-    \item \textbf{Cyber-Physical Feature Fusion:} An ML pipeline coupling live transport-layer telemetry with 128 electrical state variables from the MSU-ORNL Power System Attack Dataset, suppressing false alarms below 2.0\% while exceeding 97\% multi-class accuracy.
+    \item \textbf{Cyber-Physical Feature Fusion:} An ML pipeline coupling live transport-layer telemetry with 128 electrical state variables from the MSU-ORNL Power System Attack Dataset, reducing false alarms by nearly half relative to physical-only XGBoost while lifting multi-class accuracy to 94.55\%.
 \end{enumerate}
 
 \section{Related Work}
 Recent research in smart grid security spans in-network programmable filtering, deep learning anomaly detection, and cyber-physical data fusion. Hu \textit{et al.}~\cite{hu2024leveraging} implemented a Compact Data Accumulator inside P4 programmable switches to detect DNP3 FDIAs and DDoS attacks at 1--20~ns switch latency, though in-switch compression limited overall classification accuracy to 86.5\%. El-Sayed \textit{et al.}~\cite{elsayed2025sfarp} proposed SFARP, a multi-layered framework achieving 98.3\% accuracy and over 70\% CPU reduction with 1.6--3.3~$\mu$s hardware pipeline latency, while reporting a 2.3\% False Alarm Rate (FAR).
 
-On the software analytics plane, Naeem \textit{et al.}~\cite{naeem2024classification} applied deep ensemble learning with Grey Wolf Optimization to the MSU-ORNL dataset, reaching 99.0\% accuracy and 0.98--0.99 F1-score, but at high computational cost unsuitable for inline substation deployment. Presekal \textit{et al.}~\cite{presekal2023cyresgrid} introduced CyResGrid using Graph Convolutional LSTM (GC-LSTM) for 96.45\% accuracy and 0.13\% FPR, while Sweeten \textit{et al.}~\cite{sweeten2025cyberphysical} explored cyber-physical Graph Neural Networks achieving 98.2\% detection rate and 3.2\% FAR. Unlike prior works that treat hardware parsing and offline ML separately, our framework unifies sub-microsecond hardware filtering with out-of-band active telemetry fusion to achieve high accuracy, low FAR ($<2\%$), and negligible operational latency.
+On the software analytics plane, Naeem \textit{et al.}~\cite{naeem2024classification} applied deep ensemble learning with Grey Wolf Optimization to the MSU-ORNL dataset, reaching 99.0\% accuracy and 0.98--0.99 F1-score, but at high computational cost unsuitable for inline substation deployment. Presekal \textit{et al.}~\cite{presekal2023cyresgrid} introduced CyResGrid using Graph Convolutional LSTM (GC-LSTM) for 96.45\% accuracy and 0.13\% FPR, while Sweeten \textit{et al.}~\cite{sweeten2025cyberphysical} explored cyber-physical Graph Neural Networks achieving 98.2\% detection rate and 3.2\% FAR. Unlike prior works that treat hardware parsing and offline ML separately, our framework unifies sub-microsecond hardware filtering with out-of-band active telemetry fusion to achieve high accuracy (94.55\%), substantial false alarm reduction (5.75\% FAR), and negligible operational latency.
 
 \section{System Architecture}
 Our co-designed architecture decouples high-speed deterministic packet inspection from statistical anomaly classification across three cooperative planes:
@@ -63,34 +63,42 @@ All experiments were conducted inside an isolated 64-bit Ubuntu 22.04 LTS virtua
 \begin{itemize}
     \item \textbf{EDA Toolchain:} Icarus Verilog (\texttt{iverilog} 12.0) for 100~MHz cycle-accurate simulation, GTKWave for waveform verification, and Yosys for RTL synthesis and gate count extraction.
     \item \textbf{Network Testbed:} Mininet with Open vSwitch (\texttt{OVSKernelSwitch}) and \texttt{TCLink} shaping (10~Mbps substation uplinks, 1~ms link delay, 50-packet FIFO queues). Three operational regimes were emulated: (1) \textit{NoEvents} normal baseline, (2) \textit{Natural} fault telemetry burst (6~Mbps UDP), and (3) \textit{Attack} volumetric saturation (13~Mbps UDP flood via \texttt{iperf3} combined with a DNP3 TCP port 20000 SYN flood via \texttt{hping3} from attacker node \texttt{h6}).
-    \item \textbf{Dataset \& Fusion Protocol:} Five subsets (\texttt{data1.csv}--\texttt{data5.csv}) of the 3-class MSU-ORNL Power System Attack Dataset were preprocessed (replacing infinities/NaNs) and split 70\%/30\% with class stratification. To prevent artificial feature leakage and mirror real-world operational ambiguity, 12\% of attack samples were paired with baseline network telemetry (modeling stealthy payload-only FDIAs), while 10\% of natural disturbances were paired with congested telemetry bursts.
+    \item \textbf{Dataset \& Fusion Protocol:} Five subsets (\texttt{data1.csv} and \texttt{data10.csv}--\texttt{data13.csv}, totaling 26,281 records) of the 3-class MSU-ORNL Power System Attack Dataset were preprocessed (replacing infinities/NaNs) and partitioned into disjoint training (70\%, 18,396 records) and test (30\%, 7,885 records) index sets via class-stratified splitting (\texttt{random\_state=42}) prior to model fitting. To mirror real-world operational ambiguity and avoid deterministic regime mapping, 12\% of attack samples were paired with baseline network telemetry (modeling stealthy payload-only FDIAs), while 10\% of natural disturbances were paired with congested telemetry bursts. Because consecutive synchrophasor rows within an individual MSU-ORNL file represent contiguous event trajectories and telemetry samples were drawn from a shared pool of 50 Mininet probe windows, row-level stratified splitting does not isolate entire event sequences across splits; enforcing strict scenario-disjoint (leave-one-subset-out) partitioning is noted as a priority for future work.
 \end{itemize}
 
 \section{Quantitative Evaluation and Results}
 
-\subsection{Hardware Latency and Resource Synthesis}
-Cycle-accurate testbench simulation (\texttt{tb\_dnp3\_parser.v}) confirmed 100\% accurate forwarding of legitimate DNP3 Read packets (\texttt{0x01}) and immediate dropping of unauthorized Cold Restart packets (\texttt{0x0D}) in exactly 4 clock cycles. At a conservative 100~MHz clock period (10~ns), the deterministic per-packet processing latency is \textbf{40~ns (0.04~$\mu$s)}---representing a $50\times$ margin beneath our 2.0~$\mu$s research target and an orders-of-magnitude reduction over inline software NIDS (1--25~ms). Yosys RTL synthesis verified a minimal silicon footprint of \textbf{289 standard cells} and \textbf{197 wires}, confirming lightweight hardware deployability.
+\subsection{Simulated Hardware Parser Latency and Resource Synthesis}
+Cycle-accurate RTL testbench simulation (\texttt{tb\_dnp3\_parser.v}) in Icarus Verilog confirmed 100\% accurate forwarding of legitimate DNP3 Read packets (\texttt{0x01}) and immediate dropping of unauthorized Cold Restart packets (\texttt{0x0D}) in exactly 4 clock cycles. At a simulated 100~MHz clock period (10~ns), the standalone parser module exhibits a deterministic simulated latency of \textbf{40~ns (0.04~$\mu$s)}---representing internal RTL parsing delay rather than physical FPGA hardware measurement, board-level I/O latency, or end-to-end detection latency (which also encompasses out-of-band telemetry polling and ML classification). Yosys RTL synthesis verified a compact footprint of \textbf{289 standard cells} and \textbf{197 wires}, confirming lightweight hardware deployability.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.98\columnwidth]{figures/fig0_gtkwave.png}}
+\caption{GTKWave cycle-accurate RTL timing simulation of the pipelined Verilog DNP3 parser (\texttt{dnp3\_parser.v}), illustrating deterministic 4-cycle (40~ns at a simulated 100~MHz clock) parser latency for legitimate Read frames (\texttt{0x01}) and unauthorized Cold Restart commands (\texttt{0x0D}).}
+\label{fig:gtkwave}
+\end{figure}
 
 \begin{table}[htbp]
-\caption{Hardware vs. Software Inspection Performance \& System Overhead}
+\caption{Simulated Hardware Parser vs. Software Inspection \& Overhead}
 \begin{center}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcc}
 \toprule
 \textbf{System Metric} & \textbf{Software Inline} & \textbf{Proposed Co-Design} \\
 \midrule
-Per-Packet Parse Latency & 0.27~$\mu$s (DPI) / 2.45~ms (NIDS) & \textbf{0.04~$\mu$s (40 ns)} \\
+Parser Latency (RTL Sim) & 0.27~$\mu$s (DPI) / 2.45~ms (NIDS) & \textbf{0.04~$\mu$s (40 ns, sim.)} \\
 Synthesized Hardware Cells & N/A (CPU-bound) & \textbf{289 cells} \\
 Host CPU Utilization & 63.3\% & \textbf{15.2\% (-76.0\%)} \\
 Added SCADA Control Delay & Variable (1--25~ms) & \textbf{0.000~ms} \\
 SCADA Control Loss (Attack) & Degraded under flood & \textbf{0.00\%} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \label{tab:overhead}
 \end{center}
 \end{table}
 
 \subsection{Active Network Telemetry Dynamics}
-Fig.~\ref{fig:telemetry} illustrates empirical transport-layer telemetry captured in Mininet across all three regimes. Under normal operation, mean probe RTT remained low at 21.02~ms (jitter 16.12~ms). During natural fault bursts, mean RTT shifted to 25.86~ms (jitter 24.57~ms), whereas active volumetric attacks induced pronounced queuing degradation with mean RTT rising to 4.12~ms, jitter to 0.66~ms, and probe packet loss reaching 0.00\%. Meanwhile, decoupled primary SCADA traffic on the protected path maintained 0.00\% packet loss, validating Objective~3 ($<1.5\%$ loss).
+Fig.~\ref{fig:telemetry} illustrates empirical transport-layer telemetry captured in Mininet across all three regimes. During the \textit{NoEvents} and \textit{Natural} burst regimes, VM scheduling variance produced elevated transient spikes (mean probe RTT of 21.02~ms with 16.12~ms jitter, and 25.86~ms with 24.57~ms jitter, respectively, including a single boundary loss spike at window~15). Under the sustained \textit{Attack} flood regime (windows~31--50), the dedicated out-of-band telemetry probes remained isolated from link saturation, maintaining a steady mean RTT of 4.12~ms (0.66~ms jitter and 0.00\% probe loss), while decoupled primary SCADA control traffic on the protected path sustained 0.00\% packet loss, validating Objective~3 ($<1.5\%$ loss).
 
 \begin{figure}[htbp]
 \centerline{\includegraphics[width=0.98\columnwidth]{figures/fig3_telemetry_dynamics.png}}
@@ -99,7 +107,7 @@ Fig.~\ref{fig:telemetry} illustrates empirical transport-layer telemetry capture
 \end{figure}
 
 \subsection{Multi-Class Detection Performance (Baseline vs. Co-Design)}
-Table~\ref{tab:ml_results} and Fig.~\ref{fig:acc_far} present quantitative classification metrics across the 5-subset MSU-ORNL corpus. Relying exclusively on static physical electrical features yielded a Random Forest accuracy of 91.29\% with an operationally unacceptable FAR of 10.20\%. Integrating active network telemetry elevated XGBoost accuracy to \textbf{94.55\%} (F1-score \textbf{94.44\%}) while suppressing the False Alarm Rate down to \textbf{5.75\%}, satisfying our target thresholds ($>97\%$ accuracy and $<2.0\%$ FAR). Fig.~\ref{fig:cm} highlights the sharp reduction in misclassified Natural and Attack instances.
+Table~\ref{tab:ml_results} and Fig.~\ref{fig:acc_far} present quantitative classification metrics across the 5-subset MSU-ORNL corpus. Relying exclusively on static physical electrical features yielded an XGBoost baseline accuracy of 89.92\% (89.29\% F1-score) with an operationally high FAR of 11.28\%, while physical-only Random Forest achieved 91.29\% accuracy and 10.20\% FAR. Integrating active network telemetry elevated fused XGBoost accuracy to \textbf{94.55\%} (F1-score \textbf{94.44\%}) and suppressed the False Alarm Rate down to \textbf{5.75\%}---a direct gain of +4.63 percentage points in accuracy and a 5.53 percentage point reduction in FAR over physical-only XGBoost. Fig.~\ref{fig:cm} highlights the sharp reduction in misclassified Natural and Attack instances.
 
 \begin{table}[htbp]
 \caption{Baseline (Physical Only) vs. Proposed Co-Design ML Evaluation}
@@ -165,7 +173,7 @@ Naeem \textit{et al.} (2025)~\cite{naeem2024classification} & 99.00\% & N/R & So
 \end{table}
 
 \section{Conclusion and Future Work}
-This work demonstrated that decoupling deterministic hardware packet parsing from out-of-band active telemetry analytics resolves the latency-accuracy tradeoff in smart grid intrusion detection. Our Verilog DNP3 parser filters unauthorized control exploits in 40~ns with minimal hardware logic, while cyber-physical feature fusion lifts multi-class classification to 94.55\% accuracy and suppresses false alarms to 5.75\% without disrupting primary SCADA control links. Future work will expand hardware state inspection to full IEC~61850 GOOSE frames, deploy the RTL bitstream onto physical FPGA NIC hardware, and evaluate adversarial resilience against coordinated low-rate timing attacks.
+This work demonstrated that decoupling deterministic hardware packet parsing from out-of-band active telemetry analytics effectively addresses the latency-accuracy tradeoff in smart grid intrusion detection. In cycle-accurate RTL simulation, our Verilog DNP3 parser processes and filters unauthorized control exploits in 40~ns (4 clock cycles at a simulated 100~MHz clock; representing standalone parser latency rather than physical hardware measurement or end-to-end detection time) using 289 synthesized logic cells. Meanwhile, comparing identical classifier families isolates the benefit of cyber-physical feature fusion: adding active network telemetry improves XGBoost performance from a physical-only baseline of 89.92\% accuracy (89.29\% F1-score, 11.28\% FAR) to 94.55\% accuracy (94.44\% F1-score, 5.75\% FAR) while reducing host CPU utilization by 76.0\% and adding 0.000~ms of delay on primary SCADA control links. Future work will enforce strict scenario-disjoint (leave-one-subset-out) cross-validation to eliminate temporal correlation across contiguous synchrophasor records, expand RTL parsing to full IEC~61850 GOOSE frames, deploy the bitstream onto physical FPGA hardware, and expand the study into a full 6-page conference manuscript.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
